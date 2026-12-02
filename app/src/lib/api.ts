@@ -26,6 +26,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new AuthError('auth');
   }
   const data = await res.json().catch(() => ({}));
+  // ответ вида {ok:false, code} (например, bad_mode → 400) — это ошибка действия, а не сети: отдаём как есть
+  if (!res.ok && data?.ok === false && typeof data?.code === 'string') return data as T;
   if (!res.ok && path !== '/api/auth') throw new Error(data?.error || `HTTP ${res.status}`);
   return data as T;
 }

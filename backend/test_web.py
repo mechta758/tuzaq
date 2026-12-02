@@ -28,6 +28,19 @@ async def main():
     try:
         r = await client.get("/api/state")
         assert r.status == 401, r.status
+
+        # seed_demo: журнал засеянных дел — по времени событий и в хронологическом порядке
+        from datetime import datetime as _dt
+        seeded = web.hub.list_audit(50)
+        created = {t["id"]: t["created"] for t in web.hub.all_tickets(100)}
+        for a in seeded:
+            if a["action"] == "ticket_created":
+                assert a["ts"] == created[a["ticket_id"]], (a, created[a["ticket_id"]])
+        rep3 = web.hub.get_ticket(3)["report_data"]
+        assert any(a["action"] == "report" and a["ticket_id"] == 3 and a["ts"] == rep3["finished"] for a in seeded)
+        ts_by_id = [a["ts"] for a in sorted(seeded, key=lambda a: a["id"])]
+        assert ts_by_id == sorted(ts_by_id), "журнал засеянных дел не по порядку"
+        assert all(_dt.fromisoformat(a["ts"]) <= _dt.now() for a in seeded)
         r = await client.get("/api/me")
         assert r.status == 200 and (await r.json())["operator"] is None
 
@@ -67,7 +80,7 @@ async def main():
         det = {a["ticket_id"]: a["detail"] for a in audit if a["action"] == "launched"}
         assert det[7].endswith("· отклик на объявление"), det
         r = await client.post("/api/ticket/4/launch", json={"prosecutor_consent": True, "mode": "spam"}, headers=auth)
-        assert (await r.json())["code"] == "bad_mode"
+        assert r.status == 400 and (await r.json())["code"] == "bad_mode"
         r = await client.post("/api/ticket/6/launch", json={"prosecutor_consent": True, "mode": "wait"}, headers=auth)
         assert (await r.json())["ok"], "запуск №6 в режиме ожидания"
         r = await client.get("/api/audit?limit=50", headers=auth)

@@ -83,6 +83,10 @@ class RealOps:
         return self.a.budget()
 
 
+# Режимы запуска — как MODES / MODE_RU в agent.py (agent в демо не импортируем: он требует ключи).
+MODES = ("reply", "wait")
+MODE_RU = {"reply": "отклик на объявление", "wait": "ожидание сообщения"}
+
 DEMO_ACTOR = {"chat_id": 1001, "username": "demo_recruiter", "name": "Сандугаш (роль вербовщика)"}
 # Вымышленная переписка, все реквизиты тестовые. Схему (и реквизиты) всегда первым излагает вербовщик.
 _DEMO_TAIL = [
@@ -134,9 +138,9 @@ class DemoOps:
         t = hub.get_ticket(tid)
         if not t or t["status"] != "new":
             return False, "not_new"
-        mode = mode if mode in hub.LAUNCH_MODES else "reply"
+        mode = mode if mode in MODES else "reply"
         hub.update_ticket(tid, status="in_work", target_chat=DEMO_ACTOR["chat_id"])
-        hub.log_action(who, "launched", tid, f"{DEMO_ACTOR['name']} · {hub.LAUNCH_MODES[mode]}")
+        hub.log_action(who, "launched", tid, f"{DEMO_ACTOR['name']} · {MODE_RU[mode]}")
         self.cases[tid] = {"step": 0, "typing": False, "mode": mode,
                            "started": datetime.now().isoformat(timespec="seconds")}  # реальное время запуска
         asyncio.create_task(self._play(tid))
@@ -225,9 +229,17 @@ def seed_demo() -> None:
         "cards": [], "card_hashes": [], "usernames": [], "tme": [], "phones": ["+7 700 *** 00 11"],
         "phone_hashes": ["demo-phone-2"]})
     hub.update_ticket(5, status="rejected")
-    hub.log_action("panel", "report", 3, "3")
-    hub.log_action("panel", "report", 2, "1")
-    hub.log_action("panel", "rejected", 5)
+    # Журнал засеянных дел — по времени событий, а не по времени запуска сервера:
+    # «гражданин передал заявку» = время заявки, отчёт = конец переписки, отклонение — через 30 минут.
+    # list_audit сортирует по id, поэтому журнал переписываем целиком в хронологическом порядке.
+    created = {t["id"]: t["created"] for t in hub.all_tickets(100)}
+    plus = lambda ts, m: (datetime.fromisoformat(ts) + timedelta(minutes=m)).isoformat(timespec="seconds")  # noqa: E731
+    events = [(created[tid], "citizen", "ticket_created", tid, hub.get_ticket(tid)["scheme"]) for tid in created]
+    events += [(period(3)[1], "panel", "report", 3, "3"), (period(2)[1], "panel", "report", 2, "1"),
+               (plus(created[5], 30), "panel", "rejected", 5, "")]
+    with hub._conn() as c:
+        c.execute("DELETE FROM audit")
+        c.executemany("INSERT INTO audit (ts, who, action, ticket_id, detail) VALUES (?,?,?,?,?)", sorted(events))
 
 
 # ---------- вход ----------
@@ -473,8 +485,8 @@ async def api_action(request):
             term = 30
         # режим (раздел 12): reply — Айгерим первой пишет нейтральный отклик; wait — ждёт вербовщика. Без mode — reply.
         mode = body.get("mode") or "reply"
-        if mode not in hub.LAUNCH_MODES:
-            return web.json_response({"ok": False, "code": "bad_mode"})
+        if mode not in MODES:
+            return web.json_response({"ok": False, "code": "bad_mode", "error": "bad_mode"}, status=400)
         actor = body.get("actor_chat_id")
         ok, code = await o.launch(tid, name, int(actor) if actor not in (None, "") else None, mode)
         if ok:

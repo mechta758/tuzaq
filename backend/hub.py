@@ -8,8 +8,17 @@
 import json
 import os
 import sqlite3
+import time
 from collections import Counter
 from datetime import datetime, timedelta
+
+# Время Казахстана (UTC+5) для всего процесса: сервер Railway работает в UTC.
+# POSIX-формат не требует базы часовых поясов в контейнере.
+# На Windows нет time.tzset, а сама переменная TZ в этом формате сдвигает часы (CRT читает её по-своему) —
+# там время ноутбука и так местное, поэтому TZ задаём только на Linux/macOS (Railway).
+if hasattr(time, "tzset"):
+    os.environ.setdefault("TZ", "<+05>-5")
+    time.tzset()
 
 DB = os.getenv("TUZAQ_DB") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "tuzaq.db")
 
@@ -129,12 +138,6 @@ def add_message(chat_id: int, ticket_id: int | None, role: str, text: str) -> No
     with _conn() as c:
         c.execute("INSERT INTO messages (ts, chat_id, ticket_id, role, text) VALUES (?,?,?,?,?)",
                   (_now(), chat_id, ticket_id, role, text[:4000]))
-
-
-# Режимы запуска агента (раздел 12 ТЗ): подпись пишется в журнал — launched.detail = «имя · режим».
-# Юридически важно, кто первым предложил преступление: всегда вербовщик. reply — Айгерим нейтрально
-# откликается на объявление из заявки; wait — молчит, пока вербовщик не напишет сам.
-LAUNCH_MODES = {"reply": "отклик на объявление", "wait": "ожидание сообщения"}
 
 
 def attach_messages(chat_id: int, ticket_id: int) -> None:

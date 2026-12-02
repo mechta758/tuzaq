@@ -153,5 +153,5 @@ export interface GraphData {
 }
 
 export type ActionCode =
-  | 'ok' | 'not_new' | 'no_actors' | 'pick_actor' | 'agent_unavailable' | 'send_failed' | 'bad_mode'
+  | 'ok' | 'not_new' | 'no_actors' | 'pick_actor' | 'agent_unavailable' | 'send_failed' | 'bad_mode' | 'actor_busy'
   | 'no_messages' | 'no_case' | 'consent_required' | string;
