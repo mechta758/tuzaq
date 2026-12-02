@@ -1,0 +1,146 @@
+{
+  "ticket": {
+    "id": 7,
+    "created": "2026-12-02T09:33:50",
+    "verdict": "scam",
+    "scheme": "dropper",
+    "text": "Подработка для студентов 30 000 ₸ в день, нужна только карта Kaspi. Пиши @demo_recruiter",
+    "contacts": [
+      "@demo_recruiter"
+    ],
+    "status": "in_work",
+    "target_chat": 1001,
+    "report_data": {
+      "scheme": "dropper",
+      "flags": [
+        "dropper_signs",
+        "too_good",
+        "money_transfer_request"
+      ],
+      "turns": 3,
+      "actor": "Сандугаш (роль вербовщика)",
+      "started": "2026-12-02T09:28:17",
+      "finished": "2026-12-02T09:34:17",
+      "cards": [
+        "4111 **** **** 1111"
+      ],
+      "card_hashes": [
+        "demo-card-1"
+      ],
+      "phones": [
+        "+7 700 *** ** 00"
+      ],
+      "phone_hashes": [
+        "demo-phone-1"
+      ],
+      "ibans": [],
+      "iban_hashes": [],
+      "domains": [],
+      "usernames": [
+        "@demo_curator"
+      ],
+      "tme": [
+        "t.me/demo_payjob"
+      ],
+      "antifraud_sent": true
+    }
+  },
+  "messages": [
+    {
+      "id": 1,
+      "ts": "2026-12-02T09:33:53",
+      "chat_id": 1001,
+      "ticket_id": 7,
+      "role": "agent",
+      "text": "здравствуйте, я по объявлению про подработку) ещё актуально?"
+    },
+    {
+      "id": 2,
+      "ts": "2026-12-02T09:33:57",
+      "chat_id": 1001,
+      "ticket_id": 7,
+      "role": "scammer",
+      "text": "Привет! Да, работа простая: на твою карту приходят деньги, ты переводишь дальше и оставляешь 3%"
+    },
+    {
+      "id": 3,
+      "ts": "2026-12-02T09:33:59",
+      "chat_id": 1001,
+      "ticket_id": 7,
+      "role": "agent",
+      "text": "ой а это законно? мне мама сказала осторожно быть 😅 куда переводить?"
+    },
+    {
+      "id": 4,
+      "ts": "2026-12-02T09:34:03",
+      "chat_id": 1001,
+      "ticket_id": 7,
+      "role": "scammer",
+      "text": "Всё законно, мы платёжный агент. Переводи на карту 4111 1111 1111 1111, получатель Ерлан"
+    },
+    {
+      "id": 5,
+      "ts": "2026-12-02T09:34:05",
+      "chat_id": 1001,
+      "ticket_id": 7,
+      "role": "agent",
+      "text": "щас запишу… а если что то пойдёт не так кому писать?"
+    },
+    {
+      "id": 6,
+      "ts": "2026-12-02T09:34:09",
+      "chat_id": 1001,
+      "ticket_id": 7,
+      "role": "scammer",
+      "text": "Пиши куратору @demo_curator или в канал t.me/demo_payjob, номер для связи +7 700 000 00 00"
+    },
+    {
+      "id": 7,
+      "ts": "2026-12-02T09:34:11",
+      "chat_id": 1001,
+      "ticket_id": 7,
+      "role": "agent",
+      "text": "рахмет, карта у мамы, вечером всё сделаю, а сколько в день примерно выходит?"
+    }
+  ],
+  "case": {
+    "chat_id": 1001,
+    "ticket_id": 7,
+    "actor": "Сандугаш (роль вербовщика)",
+    "turns": 3,
+    "typing": false,
+    "started": "2026-12-02T09:33:51"
+  },
+  "related": [
+    {
+      "id": 3,
+      "common": 2
+    }
+  ],
+  "audit": [
+    {
+      "id": 13,
+      "ts": "2026-12-02T09:34:17",
+      "who": "panel",
+      "action": "report",
+      "ticket_id": 7,
+      "detail": "4"
+    },
+    {
+      "id": 12,
+      "ts": "2026-12-02T09:33:51",
+      "who": "panel",
+      "action": "launched",
+      "ticket_id": 7,
+      "detail": "Сандугаш (роль вербовщика)"
+    },
+    {
+      "id": 7,
+      "ts": "2026-12-02T09:33:50",
+      "who": "citizen",
+      "action": "ticket_created",
+      "ticket_id": 7,
+      "detail": "dropper"
+    }
+  ]
+}

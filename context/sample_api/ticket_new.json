@@ -1,0 +1,26 @@
+{
+  "ticket": {
+    "id": 1,
+    "created": "2026-11-26T03:33:50",
+    "verdict": "suspicious",
+    "scheme": "fine_gov",
+    "text": "Уведомление: штраф ПДД 15 000 ₸. Оплатите до завтра по ссылке egov-shtraf[.]demo, иначе дело в суд",
+    "contacts": [],
+    "status": "new",
+    "target_chat": null,
+    "report_data": null
+  },
+  "messages": [],
+  "case": null,
+  "related": [],
+  "audit": [
+    {
+      "id": 1,
+      "ts": "2026-12-02T09:33:50",
+      "who": "citizen",
+      "action": "ticket_created",
+      "ticket_id": 1,
+      "detail": "fine_gov"
+    }
+  ]
+}

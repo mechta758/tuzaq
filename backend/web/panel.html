@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тұзақ — пульт оператора</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">Т</span>Тұзақ</div>
+  <div class="topbar-title">
+    <strong data-t="title"></strong>
+    <span class="muted-inv" data-t="stand"></span>
+  </div>
+  <span class="badge-demo" id="demoBadge" hidden data-t="demo"></span>
+  <div class="topbar-right">
+    <div class="budget" id="budget" title=""></div>
+    <div class="lang-switch" role="group" aria-label="Язык / Тіл">
+      <button type="button" class="lang-btn" data-lang="ru">RU</button>
+      <button type="button" class="lang-btn" data-lang="kz">ҚАЗ</button>
+    </div>
+    <a class="btn btn-ghost-inv" href="/logout" data-t="logout"></a>
+  </div>
+</header>
+
+<section class="kpis" id="kpis" aria-live="polite"></section>
+
+<nav class="tabs" role="tablist">
+  <button type="button" class="tab active" data-view="cases" data-t="navCases"></button>
+  <button type="button" class="tab" data-view="analytics" data-t="navAnalytics"></button>
+  <button type="button" class="tab" data-view="journal" data-t="navJournal"></button>
+  <span class="tabs-spacer"></span>
+  <span class="updated muted" id="updated"></span>
+</nav>
+
+<main id="view-cases" class="view cases">
+  <aside class="list-pane">
+    <div class="filters" id="filters"></div>
+    <ul class="ticket-list" id="ticketList"></ul>
+  </aside>
+  <section class="detail-pane" id="detail"></section>
+</main>
+
+<main id="view-analytics" class="view analytics" hidden></main>
+<main id="view-journal" class="view journal" hidden></main>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="tooltip" id="tooltip" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

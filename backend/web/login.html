@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тұзақ — вход</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="login-body">
+<main class="login-card">
+  <div class="login-lang">
+    <button type="button" data-lang="ru" class="lang-btn">RU</button>
+    <button type="button" data-lang="kz" class="lang-btn">ҚАЗ</button>
+  </div>
+  <div class="brand brand-lg"><span class="brand-mark" aria-hidden="true">Т</span>Тұзақ</div>
+  <h1 data-i18n="title">Пульт оператора</h1>
+  <p class="muted" data-i18n="stand">Учебный стенд · концепт для МВД РК</p>
+  <form method="post" action="/login">
+    <label for="password" data-i18n="password">Пароль</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+    <p class="login-error" id="err" hidden></p>
+    <button type="submit" class="btn btn-primary btn-block" data-i18n="enter">Войти</button>
+  </form>
+  <p class="muted small" data-i18n="note">Доступ только у команды проекта. Все действия записываются в журнал.</p>
+</main>
+<script src="/static/login.js"></script>
+</body>
+</html>

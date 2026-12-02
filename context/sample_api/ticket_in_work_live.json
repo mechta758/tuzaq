@@ -1,0 +1,68 @@
+{
+  "ticket": {
+    "id": 7,
+    "created": "2026-12-02T09:33:50",
+    "verdict": "scam",
+    "scheme": "dropper",
+    "text": "Подработка для студентов 30 000 ₸ в день, нужна только карта Kaspi. Пиши @demo_recruiter",
+    "contacts": [
+      "@demo_recruiter"
+    ],
+    "status": "in_work",
+    "target_chat": 1001,
+    "report_data": null
+  },
+  "messages": [
+    {
+      "id": 1,
+      "ts": "2026-12-02T09:33:53",
+      "chat_id": 1001,
+      "ticket_id": 7,
+      "role": "agent",
+      "text": "здравствуйте, я по объявлению про подработку) ещё актуально?"
+    },
+    {
+      "id": 2,
+      "ts": "2026-12-02T09:33:57",
+      "chat_id": 1001,
+      "ticket_id": 7,
+      "role": "scammer",
+      "text": "Привет! Да, работа простая: на твою карту приходят деньги, ты переводишь дальше и оставляешь 3%"
+    },
+    {
+      "id": 3,
+      "ts": "2026-12-02T09:33:59",
+      "chat_id": 1001,
+      "ticket_id": 7,
+      "role": "agent",
+      "text": "ой а это законно? мне мама сказала осторожно быть 😅 куда переводить?"
+    }
+  ],
+  "case": {
+    "chat_id": 1001,
+    "ticket_id": 7,
+    "actor": "Сандугаш (роль вербовщика)",
+    "turns": 1,
+    "typing": false,
+    "started": "2026-12-02T09:33:51"
+  },
+  "related": [],
+  "audit": [
+    {
+      "id": 12,
+      "ts": "2026-12-02T09:33:51",
+      "who": "panel",
+      "action": "launched",
+      "ticket_id": 7,
+      "detail": "Сандугаш (роль вербовщика)"
+    },
+    {
+      "id": 7,
+      "ts": "2026-12-02T09:33:50",
+      "who": "citizen",
+      "action": "ticket_created",
+      "ticket_id": 7,
+      "detail": "dropper"
+    }
+  ]
+}

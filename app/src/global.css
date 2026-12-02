@@ -1,0 +1,30 @@
+/* Глобальные стили веб-версии (подключаются отдельным файлом — CSP style-src 'self'). */
+html, body, #root { height: 100%; }
+body { margin: 0; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* Видимый фокус с клавиатуры (доступность) */
+:focus { outline: none; }
+:focus-visible { outline: 3px solid #2F8FEA !important; outline-offset: 2px; border-radius: 8px; }
+input:focus-visible, textarea:focus-visible { outline: none !important; }
+
+/* Аккуратные полосы прокрутки */
+* { scrollbar-width: thin; scrollbar-color: rgba(120, 138, 165, 0.45) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(120, 138, 165, 0.45); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+
+::selection { background: rgba(47, 143, 234, 0.3); }
+
+/* Системная настройка «уменьшить движение» */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Печать PDF-справки: прячем всё служебное */
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  body, #root { background: #fff !important; height: auto !important; }
+  [data-noprint] { display: none !important; }
+  [data-print-page] { box-shadow: none !important; border: none !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  [data-print-scroll] { overflow: visible !important; height: auto !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

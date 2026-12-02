@@ -1,0 +1,5 @@
+.env
+data/
+dataset.xlsx
+__pycache__/
+.venv/
