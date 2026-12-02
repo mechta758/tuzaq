@@ -46,6 +46,24 @@ npm run deploy:web
 Команда соберёт сайт (`dist/`) и скопирует его в `backend/web/app/`. После этого закоммитьте папку
 `backend/web/app` — на Railway Node.js не нужен, `web.py` сам отдаёт эти файлы.
 
+### Демо-стенд в интернете (Railway, проект `tuzaq-demo`)
+
+Адрес: https://tuzaq-demo-web-production.up.railway.app — отдельный проект Railway, только демо-режим
+(`python web.py --demo`), без ботов и токенов. Рабочий проект с ботами (`sincere-transformation`) он не трогает.
+Переменные сервиса: `PANEL_PASSWORD` (пароль входа), `TZ=Asia/Almaty`, `RAILPACK_START_CMD=python web.py --demo`.
+
+Обновить стенд после правок (нужен Railway CLI: `npm i -g @railway/cli`, вход — `railway login`):
+```
+cd C:\путь\к\tuzaq
+git add -A
+git commit -m "что поменяли"
+git push
+cd backend
+railway up
+```
+Каждый перезапуск сбрасывает демо-данные к началу (заявка №7 снова «Новая») — удобно перед показом.
+Внимание: команды `railway` выполнять из папки `backend`, она привязана к проекту `tuzaq-demo`.
+
 Перед сборкой проверьте фронтенд — одна команда запускает всё:
 ```
 npm run check
