@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 import Animated, { FadeInUp, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { antifraudText } from '@/lib/export';
+import { launchModeOf } from '@/lib/launch';
 import { toast } from '@/lib/feedback';
 import { fmtTime } from '@/lib/format';
 import { useLabels } from '@/lib/hooks';
@@ -153,6 +154,8 @@ export function LiveChat({ detail, fill }: { detail: TicketDetail; fill?: boolea
 
   const turns = messages.filter((m) => m.role === 'scammer').length;
   const notStarted = ticket.status === 'new' || ticket.status === 'rejected';
+  // режим «Ожидание»: агент запущен, но первым должен написать собеседник
+  const waitingFirst = live && ticket.status === 'in_work' && launchModeOf(detail.audit) === 'wait';
 
   return (
     <Card pad={0} style={{ flex: fill ? 1 : undefined, overflow: 'hidden', minHeight: fill ? 0 : 360 }}>
@@ -174,7 +177,11 @@ export function LiveChat({ detail, fill }: { detail: TicketDetail; fill?: boolea
       <ScrollView ref={scroll} style={{ flex: 1, minHeight: fill ? 0 : 260, maxHeight: fill ? undefined : 520 }} contentContainerStyle={{ padding: 16, gap: 12, flexGrow: 1 }}>
         {messages.length === 0 ? (
           <View style={{ flex: 1, justifyContent: 'center' }}>
-            <Empty icon={notStarted ? 'pause-circle-outline' : 'hourglass-outline'} title={notStarted ? tr('chat.notStarted') : tr('chat.empty')} hint={notStarted ? undefined : tr('chat.hint')} />
+            {waitingFirst ? (
+              <Empty icon="hourglass-outline" title={tr('chat.waitFirst')} hint={tr('chat.waitFirstHint')} />
+            ) : (
+              <Empty icon={notStarted ? 'pause-circle-outline' : 'hourglass-outline'} title={notStarted ? tr('chat.notStarted') : tr('chat.empty')} hint={notStarted ? undefined : tr('chat.hint')} />
+            )}
           </View>
         ) : (
           messages.map((m) => <Bubble key={m.id} m={m} animate={fresh.has(m.id)} onPick={(k, v) => pick(k, v, m.id)} />)

@@ -131,6 +131,18 @@ def add_message(chat_id: int, ticket_id: int | None, role: str, text: str) -> No
                   (_now(), chat_id, ticket_id, role, text[:4000]))
 
 
+# Режимы запуска агента (раздел 12 ТЗ): подпись пишется в журнал — launched.detail = «имя · режим».
+# Юридически важно, кто первым предложил преступление: всегда вербовщик. reply — Айгерим нейтрально
+# откликается на объявление из заявки; wait — молчит, пока вербовщик не напишет сам.
+LAUNCH_MODES = {"reply": "отклик на объявление", "wait": "ожидание сообщения"}
+
+
+def attach_messages(chat_id: int, ticket_id: int) -> None:
+    """Переписка, начатая до запуска агента (без заявки), привязывается к заявке."""
+    with _conn() as c:
+        c.execute("UPDATE messages SET ticket_id=? WHERE chat_id=? AND ticket_id IS NULL", (ticket_id, chat_id))
+
+
 def list_messages(ticket_id: int, after_id: int = 0) -> list:
     with _conn() as c:
         rows = c.execute("SELECT * FROM messages WHERE ticket_id=? AND id>? ORDER BY id",

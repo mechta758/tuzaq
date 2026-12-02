@@ -62,8 +62,8 @@ class RealOps:
             cid = t["target_chat"] if t else None
         return cid
 
-    async def launch(self, tid, who, actor_chat_id):
-        return await self.a.op_launch(tid, who, actor_chat_id)
+    async def launch(self, tid, who, actor_chat_id, mode="reply"):
+        return await self.a.op_launch(tid, who, actor_chat_id, mode)
 
     async def reject(self, tid, who):
         return self.a.op_reject(tid, who)
@@ -84,15 +84,27 @@ class RealOps:
 
 
 DEMO_ACTOR = {"chat_id": 1001, "username": "demo_recruiter", "name": "Сандугаш (роль вербовщика)"}
-DEMO_SCRIPT = [  # вымышленная переписка, все реквизиты тестовые
-    ("agent", "здравствуйте, я по объявлению про подработку) ещё актуально?"),
-    ("scammer", "Привет! Да, работа простая: на твою карту приходят деньги, ты переводишь дальше и оставляешь 3%"),
+# Вымышленная переписка, все реквизиты тестовые. Схему (и реквизиты) всегда первым излагает вербовщик.
+_DEMO_TAIL = [
     ("agent", "ой а это законно? мне мама сказала осторожно быть 😅 куда переводить?"),
     ("scammer", "Всё законно, мы платёжный агент. Переводи на карту 4111 1111 1111 1111, получатель Ерлан"),
     ("agent", "щас запишу… а если что то пойдёт не так кому писать?"),
     ("scammer", "Пиши куратору @demo_curator или в канал t.me/demo_payjob, номер для связи +7 700 000 00 00"),
     ("agent", "рахмет, карта у мамы, вечером всё сделаю, а сколько в день примерно выходит?"),
 ]
+DEMO_SCRIPTS = {
+    # отклик: Айгерим первой пишет нейтральный отклик на объявление — без денег, карт и сути схемы
+    "reply": [
+        ("agent", "здравствуйте, я по объявлению про подработку) ещё актуально?"),
+        ("scammer", "Привет! Да, работа простая: на твою карту приходят деньги, ты переводишь дальше и оставляешь 3%"),
+    ] + _DEMO_TAIL,
+    # ожидание: агент молчит, первым пишет «вербовщик» (контакт агента размещён в чатах вакансий)
+    "wait": [
+        ("scammer", "Привет! Ищешь подработку? 25–30 тысяч в день, только телефон и карта нужны"),
+        ("agent", "здравствуйте) да ищу, а что надо делать?"),
+        ("scammer", "Работа простая: на твою карту приходят деньги, ты переводишь дальше и оставляешь 3%"),
+    ] + _DEMO_TAIL,
+}
 
 
 class DemoOps:
@@ -103,23 +115,30 @@ class DemoOps:
 
     async def _play(self, tid):
         c = self.cases[tid]
-        while c["step"] < len(DEMO_SCRIPT) and c.get("active", True):
-            role, text = DEMO_SCRIPT[c["step"]]
-            c["typing"] = role == "agent"
-            await asyncio.sleep(2.5 if role == "agent" else 3.5)
+        script = DEMO_SCRIPTS[c["mode"]]
+        while c["step"] < len(script) and c.get("active", True):
+            role, text = script[c["step"]]
+            if role == "scammer":
+                # в режиме ожидания первое сообщение вербовщика приходит не сразу — видно, что агент ждёт
+                await asyncio.sleep(6.0 if c["step"] == 0 else 3.5)
+            else:
+                c["typing"] = True
+                await asyncio.sleep(2.5)
             if not c.get("active", True):
                 break
             hub.add_message(DEMO_ACTOR["chat_id"], tid, role, text)
             c["step"] += 1
             c["typing"] = False
 
-    async def launch(self, tid, who, actor_chat_id):
+    async def launch(self, tid, who, actor_chat_id, mode="reply"):
         t = hub.get_ticket(tid)
         if not t or t["status"] != "new":
             return False, "not_new"
+        mode = mode if mode in hub.LAUNCH_MODES else "reply"
         hub.update_ticket(tid, status="in_work", target_chat=DEMO_ACTOR["chat_id"])
-        hub.log_action(who, "launched", tid, DEMO_ACTOR["name"])
-        self.cases[tid] = {"step": 0, "typing": True, "started": datetime.now().isoformat(timespec="seconds")}  # реальное время запуска
+        hub.log_action(who, "launched", tid, f"{DEMO_ACTOR['name']} · {hub.LAUNCH_MODES[mode]}")
+        self.cases[tid] = {"step": 0, "typing": False, "mode": mode,
+                           "started": datetime.now().isoformat(timespec="seconds")}  # реальное время запуска
         asyncio.create_task(self._play(tid))
         return True, "ok"
 
@@ -452,8 +471,12 @@ async def api_action(request):
             term = max(1, min(30, int(body.get("term_days", 30))))
         except (TypeError, ValueError):
             term = 30
+        # режим (раздел 12): reply — Айгерим первой пишет нейтральный отклик; wait — ждёт вербовщика. Без mode — reply.
+        mode = body.get("mode") or "reply"
+        if mode not in hub.LAUNCH_MODES:
+            return web.json_response({"ok": False, "code": "bad_mode"})
         actor = body.get("actor_chat_id")
-        ok, code = await o.launch(tid, name, int(actor) if actor not in (None, "") else None)
+        ok, code = await o.launch(tid, name, int(actor) if actor not in (None, "") else None, mode)
         if ok:
             hub.log_action(name, "consent", tid, str(term))
     elif action == "reject":

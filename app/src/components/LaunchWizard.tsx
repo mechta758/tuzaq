@@ -2,8 +2,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useAppState, useCaseActions } from '@/lib/hooks';
+import { LAUNCH_MODES, type LaunchMode } from '@/lib/launch';
 import { useSession } from '@/lib/store';
 import { radius, useBreakpoint, useTheme } from '@/lib/theme';
 import type { Actor, Ticket } from '@/lib/types';
@@ -30,6 +31,7 @@ export function LaunchWizard({ ticket }: { ticket: Ticket }) {
   const [picked, setPicked] = useState<number | 'auto' | null>(null); // null — вариант по умолчанию
   const [needActor, setNeedActor] = useState(false);
   const [openPicker, setOpenPicker] = useState(0);
+  const [mode, setMode] = useState<LaunchMode>('reply');
 
   useEffect(() => {
     if (open) {
@@ -39,6 +41,7 @@ export function LaunchWizard({ ticket }: { ticket: Ticket }) {
       setTerm(30);
       setPicked(null);
       setNeedActor(false);
+      setMode('reply');
     }
   }, [open]);
 
@@ -53,6 +56,7 @@ export function LaunchWizard({ ticket }: { ticket: Ticket }) {
     const res = await run('launch', {
       prosecutor_consent: true,
       term_days: term,
+      mode,
       ...(typeof actor === 'number' ? { actor_chat_id: actor } : {}),
     });
     if (res?.ok) close();
@@ -101,6 +105,40 @@ export function LaunchWizard({ ticket }: { ticket: Ticket }) {
               )}
             </View>
             <Checkbox checked={rules} onChange={setRules} label={tr('wizard.rules')} hint={tr('wizard.rulesHint')} />
+            {/* режим запуска (раздел 12): кто пишет первым; преступное предложение в любом случае делает вербовщик */}
+            <View accessibilityRole="radiogroup" accessibilityLabel={tr('wizard.mode')} style={{ gap: 8 }}>
+              <Txt w="semibold">{tr('wizard.mode')}</Txt>
+              <View style={{ flexDirection: bp === 'phone' ? 'column' : 'row', gap: 8 }}>
+                {LAUNCH_MODES.map((m) => {
+                  const on = mode === m;
+                  const title = m === 'reply' ? tr('wizard.modeReply') : tr('wizard.modeWait');
+                  const hint = m === 'reply' ? tr('wizard.modeReplyHint') : tr('wizard.modeWaitHint');
+                  return (
+                    <Pressable
+                      key={m}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: on }}
+                      accessibilityLabel={`${title}. ${hint}`}
+                      onPress={() => setMode(m)}
+                      style={({ hovered }: { pressed: boolean; hovered?: boolean }) => ({
+                        flex: bp === 'phone' ? undefined : 1, flexDirection: 'row', gap: 10, padding: 12, minHeight: 44,
+                        borderRadius: radius.md, borderWidth: on ? 2 : 1, borderColor: on ? t.accent : t.border,
+                        backgroundColor: on ? t.accentSoft : hovered ? t.surfaceAlt : t.surface,
+                      })}
+                    >
+                      <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? t.accent : t.textFaint} style={{ marginTop: 1 }} />
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <Ionicons name={m === 'reply' ? 'chatbubble-ellipses-outline' : 'hourglass-outline'} size={15} color={on ? t.accent : t.textMuted} />
+                          <Txt w="semibold" color={on ? t.accent : undefined}>{title}</Txt>
+                        </View>
+                        <Txt v="small" muted>{hint}</Txt>
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
             <View style={{ gap: 6, padding: 12, borderRadius: radius.md, borderWidth: needActor ? 2 : 1, borderColor: needActor ? t.warning : t.border }}>
               <Txt w="semibold">{tr('wizard.actor')}</Txt>
               {actors.length === 0 ? (

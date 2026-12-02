@@ -345,11 +345,12 @@ export function Select<T extends string | number>({
         onPress={() => setOpen(true)}
         style={({ hovered }: { pressed: boolean; hovered?: boolean }) => ({
           minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: t.border,
-          backgroundColor: hovered ? t.surfaceSunk : t.surface, flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: 280,
+          backgroundColor: hovered ? t.surfaceSunk : t.surface, flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', paddingVertical: 4,
         })}
       >
         {icon && <Ionicons name={icon} size={14} color={t.textMuted} />}
-        <Txt v="small" w="medium" numberOfLines={2} style={{ flexShrink: 1 }}>{current?.label ?? label}</Txt>
+        {/* подпись целиком, с переносом — без обрезки «…» */}
+        <Txt v="small" w="medium" style={{ flexShrink: 1 }}>{current?.label ?? label}</Txt>
         <Ionicons name="chevron-down" size={14} color={t.textMuted} />
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>

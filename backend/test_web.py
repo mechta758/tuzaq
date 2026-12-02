@@ -63,7 +63,29 @@ async def main():
         acts = {(a["who"], a["action"]) for a in audit if a["ticket_id"] == 7}
         assert ("Мадина", "launched") in acts and ("Мадина", "consent") in acts, acts
 
+        # раздел 12: режимы запуска. Без mode — reply (отклик), detail = «имя · режим»
+        det = {a["ticket_id"]: a["detail"] for a in audit if a["action"] == "launched"}
+        assert det[7].endswith("· отклик на объявление"), det
+        r = await client.post("/api/ticket/4/launch", json={"prosecutor_consent": True, "mode": "spam"}, headers=auth)
+        assert (await r.json())["code"] == "bad_mode"
+        r = await client.post("/api/ticket/6/launch", json={"prosecutor_consent": True, "mode": "wait"}, headers=auth)
+        assert (await r.json())["ok"], "запуск №6 в режиме ожидания"
+        r = await client.get("/api/audit?limit=50", headers=auth)
+        det = {a["ticket_id"]: a["detail"] for a in (await r.json())["audit"] if a["action"] == "launched"}
+        assert det[6].endswith("· ожидание сообщения"), det
+        # демо: в режиме reply первой пишет Айгерим, в режиме wait — первым пишет «вербовщик»
+        await asyncio.sleep(3.2)
+        m7 = (await (await client.get("/api/ticket/7", headers=auth)).json())["messages"]
+        m6 = (await (await client.get("/api/ticket/6", headers=auth)).json())["messages"]
+        assert m7 and m7[0]["role"] == "agent", m7
+        assert m6 == [], "в режиме ожидания агент молчит"
+        await asyncio.sleep(3.5)
+        m6 = (await (await client.get("/api/ticket/6", headers=auth)).json())["messages"]
+        assert m6 and m6[0]["role"] == "scammer", m6
+
         r = await client.post("/api/ticket/7/stop", json={}, headers=auth)
+        assert (await r.json())["ok"]
+        r = await client.post("/api/ticket/6/stop", json={}, headers=auth)
         assert (await r.json())["ok"]
 
         r = await client.get("/api/export.json?format=xlsx", headers=auth)

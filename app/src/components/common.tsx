@@ -3,6 +3,7 @@ import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { fmtDateTime, relative } from '@/lib/format';
+import { parseLaunch } from '@/lib/launch';
 import { useLabels } from '@/lib/hooks';
 import { usePrefs, useSession } from '@/lib/store';
 import { radius, REQ_ICON, reqColor, statusColor, useTheme } from '@/lib/theme';
@@ -35,20 +36,33 @@ export function useWhoLabel() {
   );
 }
 
+/** launched.detail «имя · режим» → «имя · режим на языке интерфейса» (раздел 12). */
+export function useLaunchDetail() {
+  const { t } = useTranslation();
+  return useCallback(
+    (detail: string) => {
+      const { actor, mode } = parseLaunch(detail);
+      return mode ? `${actor} · ${t(`launchMode.${mode}`)}` : actor;
+    },
+    [t],
+  );
+}
+
 export function useAuditText() {
   const { t } = useTranslation();
   const { scheme } = useLabels();
+  const launchDetail = useLaunchDetail();
   return useCallback(
     (a: AuditRow) => {
       const base = t(`actions.${a.action}`, { defaultValue: a.action });
       if (a.action === 'ticket_created' && a.detail) return `${base} · ${scheme(a.detail)}`;
       if (a.action === 'consent' && a.detail) return t('timeline.consent', { d: a.detail });
       if (a.action === 'report' && a.detail) return `${base} · ${t('queue.reqN', { n: a.detail })}`;
-      if (a.action === 'launched' && a.detail) return `${base} → ${a.detail}`;
+      if (a.action === 'launched' && a.detail) return `${base} → ${launchDetail(a.detail)}`;
       if (a.action === 'export' && a.detail) return `${base} · ${a.detail.toUpperCase()}`;
       return a.detail && a.action !== 'actor_registered' ? `${base} · ${a.detail}` : a.detail ? `${base}: ${a.detail}` : base;
     },
-    [t, scheme],
+    [t, scheme, launchDetail],
   );
 }
 

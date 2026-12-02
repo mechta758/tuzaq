@@ -12,7 +12,8 @@ import { hasRequisites } from '@/lib/requisites';
 import { usePrefs, useSession } from '@/lib/store';
 import { radius, reqColor, useBreakpoint, useTheme } from '@/lib/theme';
 import { REQ_KEYS, type ReqKey, type TicketDetail } from '@/lib/types';
-import { AUDIT_ICON, ReqChip, useWhoLabel } from './common';
+import { launchModeOf } from '@/lib/launch';
+import { AUDIT_ICON, ReqChip, useLaunchDetail, useWhoLabel } from './common';
 import { LaunchWizard } from './LaunchWizard';
 import { EvidencePanel, LiveChat, RichText, useCopyAntifraud } from './LiveChat';
 import { Appear } from './motion';
@@ -34,12 +35,22 @@ function CaseHeader({ d }: { d: TicketDetail }) {
   const { scheme } = useLabels();
   const lang = usePrefs((s) => s.lang);
   const tk = d.ticket;
+  const mode = launchModeOf(d.audit);
   return (
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <Txt v="h1" accessibilityRole="header">{tr('caseN', { id: tk.id })}</Txt>
         <StatusBadge status={tk.status} />
         <VerdictBadge verdict={tk.verdict} />
+        {/* режим запуска агента — из журнала дела (раздел 12) */}
+        {mode && (
+          <Badge
+            label={`${tr('launchMode.label')}: ${tr(`launchMode.${mode}`)}`}
+            fg={t.accent}
+            bg={t.accentSoft}
+            icon={mode === 'reply' ? 'chatbubble-ellipses-outline' : 'hourglass-outline'}
+          />
+        )}
       </View>
       <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
         {/* клик по схеме — её карточка в «Справочнике схем» */}
@@ -284,20 +295,24 @@ export function Timeline({ d }: { d: TicketDetail }) {
   const { t: tr } = useTranslation();
   const lang = usePrefs((s) => s.lang);
   const who = useWhoLabel();
+  const launchDetail = useLaunchDetail();
   const items = useMemo(() => {
     const out: TLItem[] = [];
     const toneOf: Record<string, TLItem['tone']> = { ticket_created: 'accent', consent: 'success', launched: 'accent', report: 'success', stopped: 'danger', rejected: 'danger' };
     for (const a of [...d.audit].reverse()) {
       if (!(a.action in toneOf)) continue;
       const text = a.action === 'consent' ? tr('timeline.consent', { d: a.detail || 30 }) : tr(`timeline.${a.action}`);
-      out.push({ key: `a${a.id}`, ts: a.ts, icon: AUDIT_ICON[a.action] ?? 'ellipse-outline', text, sub: who(a.who) + (a.action === 'launched' && a.detail ? ` → ${a.detail}` : a.action === 'report' && a.detail ? ` · ${tr('queue.reqN', { n: a.detail })}` : ''), tone: toneOf[a.action] });
+      out.push({ key: `a${a.id}`, ts: a.ts, icon: AUDIT_ICON[a.action] ?? 'ellipse-outline', text, sub: who(a.who) + (a.action === 'launched' && a.detail ? ` → ${launchDetail(a.detail)}` : a.action === 'report' && a.detail ? ` · ${tr('queue.reqN', { n: a.detail })}` : ''), tone: toneOf[a.action] });
     }
+    // кто начал переписку: в режиме «Ожидание» первым пишет вербовщик
+    const first = d.messages[0];
+    if (first?.role === 'scammer') out.push({ key: 'm-peer-first', ts: first.ts, icon: 'chatbubble-outline', text: tr('timeline.peer_first'), sub: tr('chat.peer'), tone: 'warning' });
     const firstAgent = d.messages.find((m) => m.role === 'agent');
     if (firstAgent) out.push({ key: 'm-first', ts: firstAgent.ts, icon: 'sparkles-outline', text: tr('timeline.first_message'), sub: tr('chat.agent'), tone: 'accent' });
     const firstReq = d.messages.find((m) => m.role === 'scammer' && hasRequisites(m.text));
     if (firstReq) out.push({ key: 'm-req', ts: firstReq.ts, icon: 'finger-print-outline', text: tr('timeline.first_req'), sub: tr('chat.peer'), tone: 'warning' });
     return out.sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0));
-  }, [d, tr, who]);
+  }, [d, tr, who, launchDetail]);
   const color = { accent: t.accent, success: t.success, danger: t.danger, warning: t.warning };
   return (
     <Card>

@@ -137,6 +137,10 @@ export default function About() {
         <Card style={{ gap: 10 }}>
           <SectionTitle title={tr('about.legal')} icon="scale-outline" />
           <Txt v="small">{tr('about.legalText')}</Txt>
+          <View style={{ flexDirection: 'row', gap: 8, padding: 12, borderRadius: radius.md, borderLeftWidth: 4, borderLeftColor: t.accent, backgroundColor: t.surfaceAlt }}>
+            <Ionicons name="shield-checkmark-outline" size={18} color={t.accent} />
+            <Txt v="small" w="medium" style={{ flex: 1 }}>{tr('about.noProvocation')}</Txt>
+          </View>
           <View style={{ flexDirection: 'row', gap: 8, padding: 12, borderRadius: radius.md, backgroundColor: t.accentSoft }}>
             <Ionicons name="hardware-chip-outline" size={18} color={t.accent} />
             <Txt v="small" style={{ flex: 1 }}>{tr('about.ai')}</Txt>

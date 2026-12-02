@@ -9,6 +9,8 @@ import { Button, Spinner, Txt } from '@/components/ui';
 import { api } from '@/lib/api';
 import { fmtFull, fmtLocal } from '@/lib/format';
 import { useLabels } from '@/lib/hooks';
+import { launchModeOf } from '@/lib/launch';
+import { useLaunchDetail } from '@/components/common';
 import { hasRequisites } from '@/lib/requisites';
 import { usePrefs } from '@/lib/store';
 import { REQ_KEYS } from '@/lib/types';
@@ -46,6 +48,7 @@ export default function PrintCase() {
   const { t: tr } = useTranslation();
   const { scheme, flag } = useLabels();
   const operator = usePrefs((s) => s.operator);
+  const launchDetail = useLaunchDetail();
   const { data, error } = useQuery({ queryKey: ['ticket', tid], queryFn: () => api.ticket(tid), enabled: tid > 0 });
   const printed = useRef(false);
 
@@ -104,6 +107,7 @@ export default function PrintCase() {
           <Row k={tr('case.verdict')} v={tr(`verdict.${tk.verdict}`, { defaultValue: tk.verdict })} />
           <Row k={tr('case.scheme')} v={scheme(tk.scheme)} />
           <Row k={tr('case.contacts')} v={tk.contacts.join(', ') || tr('case.noContacts')} />
+          {launchModeOf(data.audit) && <Row k={tr('launchMode.label')} v={tr(`launchMode.${launchModeOf(data.audit)}`)} />}
           {r && <Row k={tr('report.turns')} v={String(r.turns)} />}
           {r && <Row k={tr('report.period')} v={`${fmtFull(r.started)} — ${fmtFull(r.finished)}`} />}
         </Section>
@@ -123,7 +127,7 @@ export default function PrintCase() {
 
         <Section title={tr('print.section4')}>
           {steps.map((a) => (
-            <Row key={a.id} k={fmtFull(a.ts)} v={a.action === 'consent' ? tr('timeline.consent', { d: a.detail || 30 }) : `${tr(`timeline.${a.action}`)}${a.action === 'launched' && a.detail ? ' → ' + a.detail : ''}`} />
+            <Row key={a.id} k={fmtFull(a.ts)} v={a.action === 'consent' ? tr('timeline.consent', { d: a.detail || 30 }) : `${tr(`timeline.${a.action}`)}${a.action === 'launched' && a.detail ? ' → ' + launchDetail(a.detail) : ''}`} />
           ))}
           {firstReq && <Row k={fmtFull(firstReq.ts)} v={tr('timeline.first_req')} />}
         </Section>
