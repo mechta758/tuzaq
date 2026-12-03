@@ -422,6 +422,7 @@ async def api_schemes(request):
             "what": txt.get("what", ""),
             "do": list(txt.get("do", [])),
             "law": txt.get("law"),
+            "law_kz": txt.get("law_kz"),   # казахский вариант статьи (есть не у всех схем)
         })
     return web.json_response({"schemes": out})
 

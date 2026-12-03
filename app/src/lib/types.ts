@@ -14,6 +14,7 @@ export interface SchemeInfo {
   what: string;
   do: string[];
   law: string | null;
+  law_kz?: string | null; // казахский вариант статьи из schemes.py (есть не у всех схем)
 }
 
 export interface Labels {

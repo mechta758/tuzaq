@@ -25,9 +25,10 @@ function useSchemeText(s: SchemeInfo) {
     hint: kz?.hint ?? s.hint,
     what: kz?.what ?? s.what,
     do: kz?.do ?? s.do,
-    law: s.law, // юридическая формулировка — только оригинал
+    // статья: на казахском — только если перевод есть в schemes.py (law_kz), иначе русский оригинал с пометкой
+    law: lang === 'kz' && s.law_kz ? s.law_kz : s.law,
     ruFallback: lang === 'kz' && (!kz?.what || !kz?.do),
-    lawRu: lang === 'kz' && !!s.law,
+    lawRu: lang === 'kz' && !!s.law && !s.law_kz,
   };
 }
 

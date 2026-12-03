@@ -117,6 +117,10 @@ async def main():
         sch = {x["id"]: x for x in (await r.json())["schemes"]}
         assert "none" not in sch and sch["dropper"]["law"] and sch["dropper"]["do"], "справочник схем"
         assert sch["dropper"]["label"]["kz"] and sch["bank_security"]["what"]
+        # ст. 232-1 по частям: отдавшему карту — до 3 лет, переводы — до 5, скупщикам — до 7; примечание об освобождении
+        law = sch["dropper"]["law"]
+        assert all(x in law for x in ("до 3 лет (ч. 1–3)", "до 5 лет (ч. 4–6)", "до 7 лет (ч. 7)", "примечание к ст. 232-1")), law
+        assert "232-1" in (sch["dropper"]["law_kz"] or "") and "7-бөлік" in sch["dropper"]["law_kz"]
 
         # демо-отчёт: маски как в rules.py, время переписки — через час после заявки (раздел 11 п. 2–3)
         r = await client.get("/api/ticket/3", headers=auth)
